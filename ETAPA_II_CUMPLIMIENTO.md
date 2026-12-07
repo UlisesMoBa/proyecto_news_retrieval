@@ -59,8 +59,8 @@ conserva 746 registros para futuras ampliaciones.
 | Evaluar test una sola vez después de seleccionar | `classification_metrics.tsv` |
 
 La configuración seleccionada es LogisticRegression balanceada con tokenización,
-TF-IDF y unigramas+bigrama. Macro-F1 en dev: 0.5979; macro-F1 final en test:
-0.5525.
+TF-IDF y unigramas+bigrama. Macro-F1 en dev: 0.648352; macro-F1 final en test:
+0.552529.
 
 ## Tarea no supervisada seleccionada — LDA
 
@@ -83,8 +83,8 @@ usan para ajustar el modelo.
 | No confundir IDs de tópicos con clases | Declarado en el reporte |
 
 La configuración LDA seleccionada es U01, con cuatro tópicos, unigramas,
-`max_iter=30` y aprendizaje batch. Perplejidad: train=145.9618,
-dev=383.9403 y test=3761.6787.
+`max_iter=30` y aprendizaje batch. Perplejidad: train=135.34065967088372,
+dev=276.743901143614 y test=2392.388002446141.
 
 ## Registro, entregables e interpretación
 
@@ -108,3 +108,33 @@ desigualdad entre categorías afecta especialmente la macro-F1 y explica parte
 de la diferencia entre dev y test. La perplejidad solo es comparable entre
 configuraciones con vocabularios equivalentes. La revisión de los diez errores
 debe interpretarse junto con el texto almacenado en el archivo de errores.
+
+## Punto 7 — K-Means
+
+| Criterio | Evidencia | Estado |
+|---|---|---|
+| K-1. Split disjunto y pipeline base | 294 train / 63 dev / 63 test; `clustering_results.tsv` | `[CUMPLE]` |
+| K-1. Ajuste vectorizador/SVD solo con train | Pipeline completo en `19_kmeans_clustering.py` | `[CUMPLE]` |
+| K-1. Textos vacíos después de normalizar | `normalized_frames()` filtra cadenas vacías | `[CUMPLE]` |
+| K-2. ≥3 normalizaciones | mínima, limpieza + stopwords y + lematización | `[CUMPLE]` |
+| K-2. Count/TF-IDF y (1,1)/(1,2) | Ensayos OFAT y combinados registrados | `[CUMPLE]` |
+| K-2. SVD con y sin reducción | None, 50, 100 y 200 componentes | `[CUMPLE]` |
+| K-2. ≥5 valores de k | k=3–12 | `[CUMPLE]` |
+| K-2. n_init, init y max_iter | 10/20, ++/random y 100/300 | `[CUMPLE]` |
+| K-3. Dev predice y category no ajusta | Métricas en `kmeans_metrics.tsv` | `[CUMPLE]` |
+| K-3. Silhouette, ARI, NMI e inercia | Métricas por experimento y split | `[CUMPLE]` |
+| K-3. Tamaños y estabilidad train/dev | `cluster_sizes` y `train_dev_distribution_l1` | `[CUMPLE]` |
+| K-4. Diez palabras por cluster | `kmeans_cluster_summary.tsv` | `[CUMPLE]` |
+| K-4. Dos documentos representativos por cluster | IDs en `kmeans_cluster_summary.tsv` | `[CUMPLE]` |
+| K-4. Tabla cluster×categoría externa | `kmeans_contingency.tsv` | `[CUMPLE]` |
+| K-5. Selección por silhouette dev | `K25_COMBINED` es la única fila K seleccionada | `[CUMPLE]` |
+| K-5. Test predicho una sola vez | Una fila test final en `kmeans_metrics.tsv` | `[CUMPLE]` |
+| K-6. Cuatro entregables exactos | Archivos `clustering_results.tsv` y `kmeans_*` | `[CUMPLE]` |
+| K-6. Trials completos sin colisión | Prefijos K en `experiments.tsv`; 1 seleccionado | `[CUMPLE]` |
+| K-7. CLI y PDF | Tres comandos CLI y PDF en `results/stage2` | `[CUMPLE]` |
+
+Configuración seleccionada: `K25_COMBINED`, k=6, Count, SVD=50,
+limpieza + stopwords + lematización, `n_init=20`, `init=random`, max_iter=300.
+Silhouette dev=0.1305074875;
+silhouette test=0.1263765018; ARI test=-0.0081300813;
+NMI test=0.0935139926. ARI/NMI no participaron en selección.

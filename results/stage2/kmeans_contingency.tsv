@@ -1,0 +1,10 @@
+category	0	1	2	3	4	5	experiment_id	split
+Ciencia	56	20	12	0	1	9	K25_COMBINED	train
+Cultura	43	19	16	13	1	6	K25_COMBINED	train
+Negocios	49	8	14	0	19	8	K25_COMBINED	train
+Ciencia	15	4	1	0	0	1	K25_COMBINED	dev
+Cultura	7	4	3	5	1	1	K25_COMBINED	dev
+Negocios	10	3	4	0	3	1	K25_COMBINED	dev
+Ciencia	10	4	5	0	0	2	K25_COMBINED	test
+Cultura	9	5	3	1	0	3	K25_COMBINED	test
+Negocios	9	1	5	0	4	2	K25_COMBINED	test

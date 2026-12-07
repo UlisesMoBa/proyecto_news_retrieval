@@ -112,3 +112,76 @@ Los resultados se guardan en `results/stage2/`:
   diferentes.
 - La explicación final de errores debe complementarse con la revisión manual
   de los diez documentos almacenados en `classification_dev_errors_top10.tsv`.
+
+## 7. Tarea no supervisada: K-Means
+
+### Objetivo
+
+Agrupar noticias por similitud léxica sin usar `category` durante el ajuste.
+Se comparan temas, eventos recurrentes, tamaños y documentos representativos.
+
+### Fundamento
+
+K-Means minimiza la suma de cuadrados intra-cluster:
+
+$$J=\sum_{i=1}^{n}\sum_{k=1}^{K} r_{ik}\lVert x_i-\mu_k\rVert^2$$
+
+La silhouette se calcula como
+`(b(i)-a(i))/max(a(i),b(i))`, donde `a(i)` es la distancia media al propio
+cluster y `b(i)` la menor distancia media a otro cluster.
+
+Después de `Normalizer(norm="l2")`, la distancia euclidiana es una
+aproximación equivalente a similitud coseno:
+`||x-y||^2=2-2*cos(x,y)`.
+
+TruncatedSVD reduce dimensión y ruido léxico. Las palabras finales se obtienen
+del espacio original, no de los componentes ocultos.
+
+### Diseño experimental
+
+Se realizaron ensayos OFAT y búsquedas combinadas:
+
+- Tres normalizaciones.
+- Count y TF-IDF.
+- Unigramas y bigramas.
+- Sin SVD y SVD con 50, 100 y 200 componentes.
+- k=3 a 12.
+- `n_init=10/20`.
+- `init=k-means++/random`.
+- `max_iter=100/300`.
+
+La configuración seleccionada fue `K25_COMBINED`: k=6, CountVectorizer,
+SVD=50, normalización con limpieza, stopwords y lematización, `n_init=20`,
+`init=random`, max_iter=300. Silhouette dev=0.1305074875 y silhouette test
+una sola vez=0.1263765018.
+
+ARI test=-0.0081300813 y NMI test=0.0935139926. Fueron medidas externas y no
+participaron en la selección.
+
+### Interpretación
+
+El modelo produjo clusters de 180, 58, 50, 18, 25 y 26 documentos sobre
+train+dev. El cluster 0 es gigante y el 3 es diminuto. El cluster 3 contiene
+palabras culturales como `arte`, `cultura`, `premio` y `encuentro`; otros
+clusters contienen vocabulario económico como `negocio`, `economia`,
+`empresa` y `precio`.
+
+La alta dispersión léxica y el cluster gigante indican que los resultados
+todavía pueden mejorar con más stopwords de noticias y mejor normalización.
+ARI y NMI bajos muestran poca correspondencia directa con las categorías,
+pero no invalidan agrupaciones temáticas independientes.
+
+### Errores comunes
+
+- Ajustar vectorizador, SVD o K-Means con dev/test.
+- Usar category para entrenar o elegir k.
+- Suponer que k debe igualar categorías.
+- Comparar silhouette en espacios no normalizados.
+- Interpretar ARI/NMI como métrica primaria.
+- Mostrar palabras SVD como palabras originales.
+
+### Preguntas de repaso
+
+1. ¿Por qué Normalizer L2 permite interpretar distancia euclidiana como coseno?
+2. ¿Qué diferencia hay entre silhouette, ARI y NMI?
+3. ¿Por qué test no puede utilizarse para elegir k?

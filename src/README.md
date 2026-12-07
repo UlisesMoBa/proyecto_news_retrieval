@@ -42,6 +42,25 @@ URL/título y puede ejecutarse nuevamente para agregar noticias futuras sin
 duplicar registros. La matriz de cumplimiento completa está en
 ../ETAPA_II_CUMPLIMIENTO.md.
 
+K-Means
+-------
+
+Ejecutar ensayos y generar el PDF:
+
+python src\19_kmeans_clustering.py --reproducir
+
+Mostrar métricas reproducidas:
+
+python src\19_kmeans_clustering.py --mostrar-metricas
+
+Mostrar resumen de clusters:
+
+python src\19_kmeans_clustering.py --mostrar-clusters
+
+El script reutiliza el split congelado, conserva category fuera del ajuste,
+compara normalizaciones, representaciones, SVD e hiperparámetros y genera
+evidencia en results\stage2\.
+
 Flujo de ejecución
 1 rss_feedparser_v2
 2 limpiar_duplicados
