@@ -1,0 +1,11 @@
+{
+  "python": "3.13.7",
+  "platform": "Windows-11-10.0.26200-SP0",
+  "numpy": "2.4.3",
+  "pandas": "3.0.1",
+  "scikit_learn": "1.9.1",
+  "spacy": "3.8.16",
+  "random_state": 0,
+  "model": "K-Means",
+  "selected_experiment_id": "K25_COMBINED"
+}
